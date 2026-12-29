@@ -1,0 +1,29 @@
+{
+  "label": "Los Tercios v7 - Cavalry Sweep",
+  "roster": {
+    "infantry": 2,
+    "archer": 4,
+    "scout": 3,
+    "falconer": 4,
+    "builder": 2,
+    "captain": 1,
+    "healer": 1,
+    "demolition": 1,
+    "trebuchet": 1,
+    "cavalry": 6,
+    "wagon": 0
+  },
+  "programs": {
+    "captain": "remember('start', tick);\nif (team.order && team.order.until >= tick) {\n  if (distance(self, team.order) > 4) return move(team.order);\n  return idle();\n}\nlet best = null;\nlet bestScore = -999;\nfor (const c of contacts) {\n  let score = c.count * 10 - distance(self, c);\n  if (score > bestScore) { best = c; bestScore = score; }\n}\nif (best && distance(self, best) < 20) return issueOrder('advance', best, 'all');\nif (tick < 40) return issueOrder('advance', team.lanes[0], 'all');\nreturn idle();",
+    "cavalry": "if (team.order && team.order.until >= tick && team.order.kind === 'retreat') return move(team.order);\nlet target = null;\nlet minD = 999;\nfor (const e of enemies) {\n  if (canAttack(e) && distance(self, e) < minD) { target = e; minD = distance(self, e); }\n}\nif (target && self.ready) return attack(target);\nif (enemies[0] && distance(self, enemies[0]) < 8) return move(enemies[0]);\nif (team.order) return move(team.order);\nreturn move(team.lanes[0]);",
+    "infantry": "if (team.order && team.order.until >= tick) {\n  if (team.order.kind === 'hold' || team.order.kind === 'defend') {\n    if (enemies[0] && distance(self, enemies[0]) <= 2) return brace(enemies[0]);\n    return idle();\n  }\n  if (distance(self, team.order) > 3) return move(team.order);\n}\nlet foe = nearest(enemies);\nif (foe && canAttack(foe) && self.ready) return attack(foe);\nif (foe && distance(self, foe) < 6) return move(foe);\nreturn move(team.staging);",
+    "archer": "if (team.order && team.order.kind === 'retreat') return move(team.order);\nlet target = null;\nfor (const e of enemies) if (canAttack(e) && self.ammo > 0) { target = e; break; }\nif (target && self.ready) return attack(target);\nif (self.ammo < 3 && supplies[0]) return resupply();\nif (team.order) return move(team.order);\nreturn move(team.lanes[1]);",
+    "scout": "let contact = contacts[0];\nif (contact && relayPeers[0]) return reportSighting(relayPeers[0], contact);\nif (team.order) return move(team.order);\nreturn move(team.lanes[0]);",
+    "falconer": "if (inbox[0] && inbox[0].kind === 'terrain') return briefCaptain(inbox[0]);\nif (contacts[0] && self.canSend) return send(team.partners[0], 'sighting', contacts[0], contacts[0].count, 'enemy group');\nif (team.order) return move(team.order);\nreturn idle();",
+    "builder": "if (team.order && distance(self, team.order) > 2) return move(team.order);\nif (tick % 20 === 0 && !tileAt(self.x+1, self.y)) return buildWall(point(self.x+1, self.y));\nreturn idle();",
+    "healer": "let wounded = null;\nfor (const a of allies) if (a.hp < a.maxHp - 10 && distance(self, a) <= 2) { wounded = a; break; }\nif (wounded && self.stock > 0) return heal(wounded);\nif (team.order) return move(team.order);\nreturn move(team.staging);",
+    "demolition": "if (enemies[0] && distance(self, enemies[0]) < 4 && self.stock > 0) return placeBarrel(enemies[0]);\nif (team.order) return move(team.order);\nreturn move(team.lanes[0]);",
+    "trebuchet": "if (inbox[0] && inbox[0].sightingId && canBombard(inbox[0])) return bombard(inbox[0]);\nif (team.order) return move(team.order);\nreturn idle();",
+    "wagon": "return idle();"
+  }
+}
